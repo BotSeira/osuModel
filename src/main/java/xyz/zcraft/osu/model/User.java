@@ -1,12 +1,29 @@
 package xyz.zcraft.osu.model;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializer;
 import com.google.gson.annotations.SerializedName;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 @Data
 public class User {
+    // Only the upstream osu! API sends hit_accuracy in percent. Internal JSON uses ratios.
+    private static final Gson PLAIN_GSON = new Gson();
+    public static final Gson API_GSON = new GsonBuilder()
+            .registerTypeAdapter(Statistics.class, (JsonDeserializer<Statistics>) (json, type, context) -> {
+                Statistics stats = PLAIN_GSON.fromJson(json, Statistics.class);
+                if (stats.hitAccuracy != null) {
+                    stats.hitAccuracy = BigDecimal.valueOf(stats.hitAccuracy).movePointLeft(2).doubleValue();
+                }
+                if (stats.accuracy == null) stats.accuracy = stats.hitAccuracy;
+                if (stats.hitAccuracy == null) stats.hitAccuracy = stats.accuracy;
+                return stats;
+            }).create();
+
     @SerializedName("avatar_url")
     private String avatarUrl;
 

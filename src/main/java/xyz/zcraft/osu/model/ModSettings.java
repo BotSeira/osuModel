@@ -115,7 +115,9 @@ public final class ModSettings {
     }
 
     public static String format(Mod mod) {
-        if (mod.getSettings() == null || mod.getSettings().isEmpty()) return mod.getAcronym();
+        if (mod == null) return "";
+        if (mod.getSettings() == null || mod.getSettings().isEmpty())
+            return mod.getAcronym() == null ? "" : mod.getAcronym();
         if ((Set.of("DT", "NC", "HT", "DC").contains(mod.getAcronym())
                 && mod.getSettings().keySet().equals(Set.of("speed_change")))
                 || ("DA".equals(mod.getAcronym()) && Set.of("approach_rate", "overall_difficulty", "circle_size", "drain_rate")
@@ -126,7 +128,7 @@ public final class ModSettings {
         String settings = mod.getSettings().entrySet().stream().filter(e -> e.getValue() != null)
                 .sorted(Map.Entry.comparingByKey()).map(e -> e.getKey() + "=" + scalar(e.getValue()))
                 .collect(Collectors.joining(","));
-        return mod.getAcronym() + (settings.isEmpty() ? "" : "(" + settings + ")");
+        return (mod.getAcronym() == null ? "" : mod.getAcronym()) + (settings.isEmpty() ? "" : "(" + settings + ")");
     }
 
     public static String settingsText(Mod mod) {
@@ -160,7 +162,12 @@ public final class ModSettings {
     public static double clockRate(List<Mod> mods) {
         if (mods == null) return 1;
         for (Mod mod : mods) {
-            double fallback = switch (mod.getAcronym()) { case "DT", "NC" -> 1.5; case "HT", "DC" -> .75; default -> 1; };
+            if (mod == null || mod.getAcronym() == null) continue;
+            double fallback = switch (mod.getAcronym().toUpperCase(Locale.ROOT)) {
+                case "DT", "NC" -> 1.5;
+                case "HT", "DC" -> .75;
+                default -> 1;
+            };
             if (fallback != 1) return setting(mod, "speed_change", fallback);
         }
         return 1;

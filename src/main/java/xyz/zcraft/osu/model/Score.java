@@ -129,6 +129,11 @@ public class Score {
         return Objects.equals(id, score.id);
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
+    }
+
     public static class ScoreStatistics extends HashMap<String, Long> {
     }
 
